@@ -1,0 +1,23 @@
+<Project>
+	<PropertyGroup>
+		<_FiuuIosNativeDir>$(IntermediateOutputPath)fiuu-ios-native</_FiuuIosNativeDir>
+	</PropertyGroup>
+
+	<Target Name="ExtractFiuuIosNativeFrameworks" BeforeTargets="ResolveNativeReferences" Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+		<MakeDir Directories="$(_FiuuIosNativeDir)" />
+		<Exec Command="ditto -x -k &quot;$(MSBuildThisFileDirectory)../../ios-native/FiuuXDKSwift.xcframework.zip&quot; &quot;$(_FiuuIosNativeDir)&quot;" Condition="!Exists('$(_FiuuIosNativeDir)/FiuuXDKSwift.xcframework')" />
+		<Exec Command="ditto -x -k &quot;$(MSBuildThisFileDirectory)../../ios-native/FiuuXDKBridge.xcframework.zip&quot; &quot;$(_FiuuIosNativeDir)&quot;" Condition="!Exists('$(_FiuuIosNativeDir)/FiuuXDKBridge.xcframework')" />
+		<ItemGroup>
+			<NativeReference Include="$(_FiuuIosNativeDir)\FiuuXDKSwift.xcframework">
+				<Kind>Framework</Kind>
+				<SmartLink>False</SmartLink>
+				<ForceLoad>False</ForceLoad>
+			</NativeReference>
+			<NativeReference Include="$(_FiuuIosNativeDir)\FiuuXDKBridge.xcframework">
+				<Kind>Framework</Kind>
+				<SmartLink>False</SmartLink>
+				<ForceLoad>False</ForceLoad>
+			</NativeReference>
+		</ItemGroup>
+	</Target>
+</Project>

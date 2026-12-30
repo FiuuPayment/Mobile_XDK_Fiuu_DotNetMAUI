@@ -1,0 +1,12 @@
+namespace MauiTester;
+
+// LOCAL FILE - git-ignored. Fill in your own merchant credentials; never commit this file.
+// The verification key is typed on the main page and is not pre-filled.
+public static class FiuuMerchantConfig
+{
+    public const string Username = "YOUR_USERNAME";
+    public const string Password = "YOUR_PASSWORD";
+    public const string AppName = "YOUR_APP_NAME";
+    public const string MerchantId = "YOUR_MERCHANT_ID";
+    public const string VerificationKey = "YOUR_VERIFICATION_KEY";
+}

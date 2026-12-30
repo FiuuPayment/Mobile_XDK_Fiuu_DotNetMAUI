@@ -1,0 +1,72 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net9.0-android</TargetFrameworks>
+		<!-- iOS needs a Mac (or a paired Mac from Visual Studio: pass -p:IncludeIos=true) -->
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX')) Or '$(IncludeIos)' == 'true'">$(TargetFrameworks);net9.0-ios</TargetFrameworks>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>MauiTester</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<ApplicationTitle>MauiTester</ApplicationTitle>
+		<ApplicationId>com.companyname.mauitester</ApplicationId>
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+		<AndroidManifest>Platforms\Android\AndroidManifest.xml</AndroidManifest>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<AndroidFastDeploymentType>None</AndroidFastDeploymentType>
+		<AndroidUseSharedRuntime>false</AndroidUseSharedRuntime>
+		<EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+		<_AndroidPackageUseSharedRuntime>false</_AndroidPackageUseSharedRuntime>
+		<AndroidCreatePackagePerAbi>false</AndroidCreatePackagePerAbi>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.60" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="Fiuu.Maui.Xdk\Fiuu.Maui.Xdk.csproj" />
+	</ItemGroup>
+
+	<!-- Native iOS frameworks are referenced by the binding project; keep the demo linked to them as well. -->
+	<ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+		<ProjectReference Include="FiuuXdkBridgeIos\Binding\FiuuXdkBridgeIos.Binding.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+		<MauiFont Include="Resources\Fonts\*" />
+	</ItemGroup>
+
+	<!-- Create the git-ignored credentials file from the template on first build (fresh clone). -->
+	<Target Name="EnsureFiuuMerchantConfig" BeforeTargets="BeforeBuild;CoreCompile">
+		<!-- Create the file only if it is missing (the Exists check runs when the task runs, not at evaluation). Retries covers the tiny window where the other platform build creates it at the same moment. -->
+		<Copy Condition="!Exists('Helpers\FiuuMerchantConfig.cs')" SourceFiles="Helpers\FiuuMerchantConfig.template.cs.txt" DestinationFiles="Helpers\FiuuMerchantConfig.cs" Retries="3" />
+		<!-- Always add the file explicitly, whether or not this build created it: with parallel platform builds the default Compile glob may have been evaluated before another build created the file. Remove first to avoid a duplicate. -->
+		<ItemGroup>
+			<Compile Remove="Helpers\FiuuMerchantConfig.cs" />
+			<Compile Include="Helpers\FiuuMerchantConfig.cs" />
+		</ItemGroup>
+	</Target>
+
+	<!-- Library, binding, and native helper sources are built separately. -->
+	<ItemGroup>
+		<Compile Remove="Fiuu.Maui.Xdk\**" />
+		<Compile Remove="FiuuXdkBridgeIos\**" />
+		<Compile Remove="FiuuXdkWrapper\**" />
+		<None Remove="Fiuu.Maui.Xdk\**" />
+		<None Remove="FiuuXdkBridgeIos\**" />
+		<None Remove="FiuuXdkWrapper\**" />
+		<MauiXaml Remove="Fiuu.Maui.Xdk\**" />
+	</ItemGroup>
+
+</Project>

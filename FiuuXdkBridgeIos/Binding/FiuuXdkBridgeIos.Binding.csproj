@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0-ios</TargetFramework>
+		<SupportedOSPlatformVersion>16.0</SupportedOSPlatformVersion>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>true</ImplicitUsings>
+		<RootNamespace>FiuuXdkBridgeIos</RootNamespace>
+		<IsBindingProject>true</IsBindingProject>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ObjcBindingApiDefinition Include="ApiDefinition.cs" />
+		<ObjcBindingCoreSource Include="StructsAndEnums.cs" />
+	</ItemGroup>
+
+	<!-- Both frameworks come from ../output (run ../build.sh on a Mac first). Both are dynamic, so they are embedded in the app. -->
+	<ItemGroup>
+		<NativeReference Include="..\output\FiuuXDKSwift.xcframework">
+			<Kind>Framework</Kind>
+			<SmartLink>False</SmartLink>
+			<ForceLoad>False</ForceLoad>
+		</NativeReference>
+		<NativeReference Include="..\output\FiuuXDKBridge.xcframework">
+			<Kind>Framework</Kind>
+			<SmartLink>False</SmartLink>
+			<ForceLoad>False</ForceLoad>
+		</NativeReference>
+	</ItemGroup>
+
+</Project>
