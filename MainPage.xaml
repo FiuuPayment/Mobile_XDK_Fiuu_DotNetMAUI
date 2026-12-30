@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiTester.MainPage">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="30,60,30,0"
+            Spacing="16">
+
+            <Label
+                Text="Fiuu Payment"
+                Style="{StaticResource Headline}"
+                SemanticProperties.HeadingLevel="Level1" />
+
+            <Entry
+                x:Name="MerchantIdEntry"
+                Placeholder="Merchant ID"
+                AutomationId="MerchantIdEntry"
+                Keyboard="Plain"
+                ReturnType="Next" />
+
+            <Entry
+                x:Name="AppNameEntry"
+                Placeholder="App name"
+                AutomationId="AppNameEntry"
+                Keyboard="Plain"
+                ReturnType="Next" />
+
+            <Entry
+                x:Name="VerificationKeyEntry"
+                Placeholder="Verification key"
+                AutomationId="VerificationKeyEntry"
+                Keyboard="Plain"
+                IsPassword="True"
+                ReturnType="Done" />
+
+            <Button
+                x:Name="PayButton"
+                Text="Start Payment"
+                SemanticProperties.Hint="Opens Fiuu payment page"
+                Clicked="OnPayClicked"
+                HorizontalOptions="Fill" />
+
+            <Label
+                x:Name="StatusLabel"
+                Text=""
+                Style="{StaticResource SubHeadline}"
+                SemanticProperties.HeadingLevel="Level2" />
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

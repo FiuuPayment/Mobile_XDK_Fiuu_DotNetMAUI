@@ -1,0 +1,123 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net9.0-android</TargetFrameworks>
+		<!-- iOS needs a Mac (or a paired Mac from Visual Studio: pass -p:IncludeIos=true) -->
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX')) Or '$(IncludeIos)' == 'true'">$(TargetFrameworks);net9.0-ios</TargetFrameworks>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<RootNamespace>Fiuu.Maui.Xdk</RootNamespace>
+		<AssemblyName>Fiuu.Maui.Xdk</AssemblyName>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+		<IsPackable>true</IsPackable>
+		<PackageId>Fiuu.Maui.Xdk</PackageId>
+		<Version>0.1.0</Version>
+		<Authors>Fiuu</Authors>
+		<Company>Fiuu</Company>
+		<Description>Fiuu Mobile XDK for .NET MAUI. Starts the native Android and iOS payment SDKs from one C# API.</Description>
+		<PackageTags>fiuu;maui;payment;xdk</PackageTags>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<Copyright>Copyright (c) 2026 Fiuu</Copyright>
+		<PackageReleaseNotes>Preview release of the Fiuu Mobile XDK wrapper for .NET MAUI.</PackageReleaseNotes>
+		<PackageProjectUrl>https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI</RepositoryUrl>
+		<RepositoryType>git</RepositoryType>
+		<PackageReadmeFile>README.md</PackageReadmeFile>
+		<PackageOutputPath>$(MSBuildThisFileDirectory)..\artifacts</PackageOutputPath>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591;CA1422</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.60" />
+		<None Include="README.md" Pack="true" PackagePath="\" />
+		<None Include="..\LICENSE" Pack="true" PackagePath="\" />
+		<None Include="..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+		<None Include="..\docs\integration-guide.md" Pack="true" PackagePath="docs\" />
+	</ItemGroup>
+
+	<!--
+		Fiuu Mobile XDK for Android (3.34.x). `gradlew exportForMaui` in FiuuXdkWrapper
+		copies the SDK plus runtime dependencies into Platforms/Android/libs.
+		Those files are packed next to the library DLL so NuGet consumers receive them.
+	-->
+	<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
+		<AndroidLibrary Include="Platforms\Android\libs\*.aar" Bind="false" Pack="true" />
+		<AndroidJavaLibrary Include="Platforms\Android\libs\*.jar" Pack="true" />
+	</ItemGroup>
+
+	<PropertyGroup>
+		<TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeFiuuNativeAssetsInPackage</TargetsForTfmSpecificContentInPackage>
+	</PropertyGroup>
+
+	<Target Name="StageIosNativeAssets" Condition="$(TargetFramework.Contains('-ios'))">
+		<RemoveDir Directories="$(MSBuildProjectDirectory)\native\ios" />
+		<MakeDir Directories="$(MSBuildProjectDirectory)\native\ios" />
+		<Exec Command="rsync -a --exclude dSYMs &quot;$(MSBuildProjectDirectory)/../FiuuXdkBridgeIos/output/FiuuXDKSwift.xcframework&quot; &quot;$(MSBuildProjectDirectory)/native/ios/&quot;" />
+		<Exec Command="rsync -a --exclude dSYMs &quot;$(MSBuildProjectDirectory)/../FiuuXdkBridgeIos/output/FiuuXDKBridge.xcframework&quot; &quot;$(MSBuildProjectDirectory)/native/ios/&quot;" />
+		<Exec Command="ditto -c -k --keepParent &quot;$(MSBuildProjectDirectory)/native/ios/FiuuXDKSwift.xcframework&quot; &quot;$(MSBuildProjectDirectory)/native/ios/FiuuXDKSwift.xcframework.zip&quot;" />
+		<Exec Command="ditto -c -k --keepParent &quot;$(MSBuildProjectDirectory)/native/ios/FiuuXDKBridge.xcframework&quot; &quot;$(MSBuildProjectDirectory)/native/ios/FiuuXDKBridge.xcframework.zip&quot;" />
+	</Target>
+
+	<Target Name="IncludeFiuuNativeAssetsInPackage">
+		<ItemGroup Condition="$(TargetFramework.Contains('-android'))">
+			<TfmSpecificPackageFile Include="Platforms\Android\libs\*.jar">
+				<PackagePath>lib\net9.0-android35.0</PackagePath>
+			</TfmSpecificPackageFile>
+		</ItemGroup>
+		<ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+			<TfmSpecificPackageFile Include="native\ios\FiuuXDKSwift.xcframework.zip">
+				<PackagePath>ios-native</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="native\ios\FiuuXDKBridge.xcframework.zip">
+				<PackagePath>ios-native</PackagePath>
+			</TfmSpecificPackageFile>
+			<TfmSpecificPackageFile Include="buildTransitive\net9.0-ios18.0\Fiuu.Maui.Xdk.targets">
+				<PackagePath>buildTransitive\net9.0-ios18.0\Fiuu.Maui.Xdk.targets</PackagePath>
+			</TfmSpecificPackageFile>
+		</ItemGroup>
+	</Target>
+
+	<Target Name="PrepareIosNativeAssetsForPack" BeforeTargets="IncludeFiuuNativeAssetsInPackage">
+		<CallTarget Targets="StageIosNativeAssets" Condition="$(TargetFramework.Contains('-ios'))" />
+	</Target>
+
+	<Target Name="CheckFiuuWrapperLibs" BeforeTargets="BeforeBuild" Condition="$(TargetFramework.Contains('-android')) And !Exists('Platforms\Android\libs\fiuu-sdk.version')">
+		<Error Text="Fiuu SDK libraries are missing. Run 'gradlew exportForMaui' in FiuuXdkWrapper first (JDK 17 + Android SDK required)." />
+	</Target>
+
+	<Target Name="CheckFiuuAarHash" BeforeTargets="BeforeBuild" Condition="$(TargetFramework.Contains('-android')) And Exists('Platforms\Android\libs\com.github.FiuuPayment_Mobile-XDK-Fiuu_Android_Library-3.34.49.aar')">
+		<GetFileHash Files="Platforms\Android\libs\com.github.FiuuPayment_Mobile-XDK-Fiuu_Android_Library-3.34.49.aar" Algorithm="SHA256" HashEncoding="hex">
+			<Output TaskParameter="Hash" PropertyName="_FiuuAarHash" />
+		</GetFileHash>
+		<Error Condition="!$([System.String]::Copy('$(_FiuuAarHash)').Equals('658a4ac1370a0c3c70152c7b4febe66bf8d44c27a85b45a416793d8043e7f827', StringComparison.OrdinalIgnoreCase))"
+			   Text="The Fiuu Android AAR hash did not match the pinned SHA-256. Re-run 'gradlew exportForMaui' in FiuuXdkWrapper." />
+	</Target>
+
+	<!--
+		Fiuu Mobile XDK (Swift) 1.1.4 for iOS via the @objc bridge in FiuuXdkBridgeIos.
+		Run FiuuXdkBridgeIos/build.sh on a Mac first.
+		The binding assembly is packed with the library so NuGet consumers do not need the binding project.
+	-->
+	<ItemGroup Condition="$(TargetFramework.Contains('-ios'))">
+		<ProjectReference Include="..\FiuuXdkBridgeIos\Binding\FiuuXdkBridgeIos.Binding.csproj" PrivateAssets="all" />
+	</ItemGroup>
+
+	<Target Name="CheckFiuuBridgeIos" BeforeTargets="BeforeBuild" Condition="$(TargetFramework.Contains('-ios')) And !Exists('..\FiuuXdkBridgeIos\output\FiuuXDKBridge.xcframework')">
+		<Error Text="Fiuu iOS frameworks are missing. Run FiuuXdkBridgeIos/build.sh on a Mac first." />
+	</Target>
+
+	<PropertyGroup Condition="$(TargetFramework.Contains('-ios'))">
+		<TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeFiuuIosBindingInPackage</TargetsForTfmSpecificBuildOutput>
+	</PropertyGroup>
+
+	<Target Name="IncludeFiuuIosBindingInPackage" Condition="$(TargetFramework.Contains('-ios'))">
+		<ItemGroup>
+			<BuildOutputInPackage Include="$(OutputPath)FiuuXdkBridgeIos.Binding.dll" />
+		</ItemGroup>
+	</Target>
+
+</Project>

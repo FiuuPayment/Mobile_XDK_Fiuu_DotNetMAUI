@@ -1,0 +1,66 @@
+name: Pack NuGet
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - dotnet-xdk
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    # FiuuXDKSwift 1.1.4 was built with Swift 6.4. Xcode 16.4 cannot import that module.
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Select Xcode 27.3
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Install MAUI workloads
+        run: dotnet workload install maui
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Show toolchain versions
+        run: |
+          dotnet --info
+          java -version
+          xcodebuild -version
+          xcrun swift --version
+          echo "ANDROID_HOME=$ANDROID_HOME"
+
+      - name: Restore native Android SDK
+        working-directory: FiuuXdkWrapper
+        run: |
+          chmod +x ./gradlew
+          ./gradlew exportForMaui
+
+      - name: Restore native iOS SDK
+        run: bash ./FiuuXdkBridgeIos/build.sh
+
+      - name: Pack Fiuu.Maui.Xdk
+        run: dotnet pack Fiuu.Maui.Xdk/Fiuu.Maui.Xdk.csproj -c Release -p:ValidateXcodeVersion=false
+
+      - name: Verify package contents
+        run: python3 scripts/verify-nupkg.py
+
+      - name: Upload package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fiuu.Maui.Xdk
+          path: artifacts/Fiuu.Maui.Xdk.*.nupkg

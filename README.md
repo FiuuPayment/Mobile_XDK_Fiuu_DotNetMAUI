@@ -1,242 +1,142 @@
-<!--
- # license: Copyright © 2011-2024 Fiuu. All Rights Reserved.
- -->
+# Fiuu Mobile XDK for .NET MAUI
 
-# Mobile_XDK_Fiuu_DotNetMAUI
+This repository contains:
 
-Fiuu Mobile Payment for .NET MAUI
+- `Fiuu.Maui.Xdk/` — the reusable .NET MAUI library
+- `MauiTester` — the demo app for this GitHub repository
 
-<img src="https://user-images.githubusercontent.com/38641542/74424311-a9d64000-4e8c-11ea-8d80-d811cfe66972.jpg">
+The public source repository is [https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI). Merchant apps consume `Fiuu.Maui.Xdk` from nuget.org. The demo in this repository references the library project so it can build before the package is published. Publishing to nuget.org is documented in [`docs/nuget-publish.md`](docs/nuget-publish.md).
 
-This is a complete and functional payment gateway .NET MAUI Android payment module that is ready to be implemented into Visual Studio as a FiuuXDK module. An example application project (FiuuXdkExample) is provided for FiuuXDK framework integration reference.
+A .NET MAUI (.NET 9) sample takes a payment with the native Fiuu Mobile XDK on Android and iOS.
 
-## Recommended configurations
+| Platform | SDK | Version | How it is used |
+|---|---|---|---|
+| Android | Fiuu Mobile XDK (Android) | 3.34.49 | Library starts `com.fiuu.xdk.PaymentActivity`. `FiuuXdkWrapper/` downloads the SDK and its dependencies. |
+| iOS | Fiuu Mobile XDK (Swift) `FiuuXDKSwift` | 1.1.4 | Library calls a Swift `@objc` bridge (`FiuuXdkBridgeIos/`) + .NET binding, because the SDK is not visible to Objective-C/.NET. Building that bridge needs Xcode 27 / Swift 6.4. |
 
-- Microsoft Visual Studio Community 2022 (For Windows)
+## Where to get the native libraries
 
-- Package JSON.NET
+| | Android | iOS |
+|---|---|---|
+| Source / docs / sample app | https://github.com/FiuuPayment/Mobile-XDK-Fiuu_Android_Library | https://github.com/FiuuPayment/Mobile-XDK-Fiuu_Swift |
+| Binary | JitPack: https://jitpack.io/#FiuuPayment/Mobile-XDK-Fiuu_Android_Library | GitHub release asset (xcframework zip) |
+| Coordinates | `com.github.FiuuPayment:Mobile-XDK-Fiuu_Android_Library:3.34.49` | `https://github.com/FiuuPayment/Mobile-XDK-Fiuu_Swift/releases/download/1.1.4/FiuuXDKSwift.xcframework.zip` |
+| Direct file | `https://jitpack.io/com/github/FiuuPayment/Mobile-XDK-Fiuu_Android_Library/3.34.49/Mobile-XDK-Fiuu_Android_Library-3.34.49.aar` (+ `.pom` lists the dependencies); SHA-256 `658a4ac1370a0c3c70152c7b4febe66bf8d44c27a85b45a416793d8043e7f827` | same URL as above; SHA-256 `a06fa823df67bddde31cc0e969ceaefedca4fc8d05433eccf476aba0c4ce5690` |
+| Minimum OS | Android 8.0 (API 26) | iOS 16.0 (Xcode 16+) |
 
-- Minimum Android API level: 19 ++
+General product information: https://fiuu.com/mobile-xdk
 
-- Minimum Android target version: Android 4.4
+Notes
+- The Android library is published on JitPack under the **`FiuuPayment`** group for 3.34.x. The 4.x line is published under
+  `fiuu-mobile`, is a Jetpack Compose SDK and needs a Kotlin host activity; it is **not** used here.
+- Neither native SDK is on NuGet yet. The scripts in this repo download them. `exportForMaui` checks the Android AAR SHA-256 before copying it.
+- You need Fiuu merchant credentials (username, password, merchant ID, app name, verification key) from Fiuu.
 
-## Installation
+## Merchant credentials
+`Helpers/FiuuMerchantConfig.cs` is **git-ignored** (created from `FiuuMerchantConfig.template.cs.txt` on first build).
+Put your username and password there. Merchant ID and app name are pre-filled from the same file. Type the verification key on the main page. Never commit the credentials file.
 
-- In the Solution Explorer of Visual Studio, right click on your MAUI Android project name and go to Add -> Existing Item..., on the window that pops up, select FiuuActivity.cs and click Add.
+The Fiuu Mobile XDK requires those merchant credentials in the app at runtime. They compile into the APK/IPA and can be recovered from a built binary. Use sandbox credentials in this demo, keep production secrets off source control, and keep the merchant secret key on your server only.
 
-- Copy and paste **layout_fiuu.axml** into the` Resources\layout\` folder of your MAUI Android project. (Create one if the directory does not exist)
+## Build and run the demo
 
-- Copy and paste **menu_fiuu.xml** into the `Resources\menu\` folder of your MAUI Android project. (Create one if the directory does not exist)
+Open `Fiuu.Maui.Xdk.sln`, or build `MauiTester.csproj`. The demo references the library project.
 
-- In the Solution Explorer of Visual Studio, click the 'Show All Files' button, after that all the files and folders that are pasted just now will be shown. Right click on each of them and click 'Include In Project'.
+To create the NuGet package locally:
 
-- Right click on your Android project and select Properties. Select Android Manifest in the window that opens. Check WRITE_EXTERNAL_STORAGE in the list of permissions.
-
-- Install Json.NET by going to `Tools > NuGet Package Manager > Package Manager Console`, and run the following command in the console. You may refer to this website http://www.newtonsoft.com/json.
-
-```
-Install-Package Newtonsoft.Json
-```
-
-- Override the OnActivityResult function.
-
-```
-protected override void OnActivityResult(int requestCode, Result resultCode, Intent data)
-{
-    base.OnActivityResult(requestCode, resultCode, data);
-    if (requestCode == FiuuActivity.FiuuXDK && resultCode == Result.Ok)
-    {
-        Console.WriteLine("Fiuu result = " + data.GetStringExtra(FiuuActivity.FiuuTransactionResult));
-        SetContentView(Resource.Layout.layout_fiuu);
-        TextView tw = (TextView)FindViewById(Resource.Id.resultTV);
-        tw.Text = data.GetStringExtra(FiuuActivity.FiuuTransactionResult);
-    }
-}
+```bash
+cd FiuuXdkWrapper && ./gradlew exportForMaui
+./FiuuXdkBridgeIos/build.sh
+dotnet pack Fiuu.Maui.Xdk/Fiuu.Maui.Xdk.csproj -c Release
 ```
 
-## Sample Result
+To pack, publish to a local feed, and restore a test app, run `./scripts/test-publish-local.sh`. Packing the iOS bridge needs Xcode 27 / Swift 6.4.
 
-#### Sample transaction result in JSON string:
+### Android (Windows or Mac)
+1. Prerequisites: JDK 17 (`JAVA_HOME`), Android SDK (`ANDROID_HOME`), .NET 9 + the MAUI Android workload.
+2. Download the SDK and its dependencies into the library:
+   `cd FiuuXdkWrapper && gradlew exportForMaui`
+   (output goes to `Fiuu.Maui.Xdk/Platforms/Android/libs`, git-ignored; Gradle fetches the SDK from JitPack and checks every exported AAR/JAR against `FiuuXdkWrapper/exported-libs.sha256`)
+3. Run the demo: `dotnet build MauiTester.csproj -f net9.0-android -t:Run`
 
+### iOS (needs a Mac with Xcode 27+ and the MAUI iOS workload)
+1. `./FiuuXdkBridgeIos/build.sh` - downloads FiuuXDKSwift 1.1.4 (checksum verified), builds `FiuuXDKBridge.xcframework`
+   from the Swift bridge, and writes both to `FiuuXdkBridgeIos/output/` (git-ignored).
+2. Run the demo: `dotnet build MauiTester.csproj -f net9.0-ios -t:Run` (simulator), or sign and run on a device.
+   The iOS target is only added to the project on macOS; from Visual Studio on Windows with a paired Mac use `-p:IncludeIos=true`.
+3. If the build says your Xcode is newer than the .NET iOS workload expects, either use the Xcode version the workload asks for or,
+   for local testing only, create a git-ignored `MauiTester.csproj.user` with
+   `<Project><PropertyGroup><ValidateXcodeVersion>false</ValidateXcodeVersion></PropertyGroup></Project>` (not an officially supported combination).
+
+## Use the library in your own MAUI app
+
+The merchant integration guide for the `Fiuu.Maui.Xdk` NuGet package is in [`docs/integration-guide.md`](docs/integration-guide.md).
+
+```bash
+dotnet add package Fiuu.Maui.Xdk --version 0.1.0
 ```
 
-{"status_code":"11","amount":"1.01","chksum":"34a9ec11a5b79f31a15176ffbcac76cd","pInstruction":0,"msgType":"C6","paydate":1459240430,"order_id":"3q3rux7dj","err_desc":"","channel":"Credit","app_code":"439187","txn_ID":"6936766"}
+1. On Android, forward activity results from your `MainActivity`:
+   ```csharp
+   protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+   {
+       base.OnActivityResult(requestCode, resultCode, data);
+       Fiuu.Maui.Xdk.FiuuPayment.HandleActivityResult(requestCode, resultCode, data);
+   }
+   ```
+2. Start a payment:
+   ```csharp
+   FiuuPayment.PaymentCompleted += result => { /* result.IsSuccess, result.StatusCode, result.RawResult, result.Error, result.IsCancelled, result.IsPending */ };
+   FiuuPayment.StartPayment(new Dictionary<string, object?>
+   {
+       ["mp_username"] = "...",
+       ["mp_password"] = "...",
+       ["mp_merchant_ID"] = "...",
+       ["mp_app_name"] = "...",
+       ["mp_verification_key"] = "...",
+       ["mp_order_ID"] = "<unique order id>",
+       ["mp_amount"] = "1.10",
+       ["mp_currency"] = "MYR",
+       ["mp_country"] = "MY",
+       ["mp_channel"] = "multi",
+       ["mp_bill_name"] = "...",
+       ["mp_bill_email"] = "...",
+       ["mp_bill_mobile"] = "...",
+       ["mp_bill_description"] = "...",
+       ["mp_core_env"] = "4",   // "1" prod V1, "2" prod V2, "3" UAT, "4" sandbox
+   });
+   ```
+3. Confirm the final payment status on your server. Do not fulfill an order from the mobile result alone.
+   `result.IsSuccess` is a client-side hint. It is true only when the SDK JSON reports status `00` and the result is final.
+   Use `result.OrderId`, `result.TransactionId`, `result.Amount`, and `result.Checksum` in the server requery.
+   Verify the checksum on the server with the merchant secret key. Do not put that secret key in the app.
+   Failed (`11`), pending (`22`), Fiuu Cash `pInstruction` = 1, and "Transaction status unknown" are not success.
+   - **Fiuu Cash (iOS):** a result with `pInstruction` = 1 is not final, so the bridge keeps the instruction screen open and does
+     not raise `PaymentCompleted` yet. It fires once, with the final result or error, or with the instruction result if the user
+     closes the screen first.
+   - **Apple Pay (iOS, optional):** enable the Apple Pay capability, create a Merchant ID in the Apple Developer portal, and pass
+     `mp_channel = "ApplePay"`, `mp_allowed_channels`, and `mp_ap_merchant_ID` as described in the SDK README. Not enabled in this demo.
+   - **Wallet app returns:** if you enable channels that leave the app (Touch 'n Go, ShopeePay, and similar), register the merchant return URL scheme on the host app. Android needs a matching intent filter; iOS needs the matching URL type. FiuuXDKSwift 1.1.4 then raises `onFinishDeepLink`, and this library closes the payment screen.
+   - **Real iOS devices:** need your own bundle ID and signing set up in the project or Visual Studio.
 
-Parameter and meaning:
+The demo uses sandbox (`mp_core_env = "4"`) on both Android and iOS.
 
-"status_code" - "00" for Success, "11" for Failed, "22" for *Pending.
-(*Pending status only applicable to cash channels only)
-"amount" - The transaction amount
-"paydate" - The transaction date
-"order_id" - The transaction order id
-"channel" - The transaction channel description
-"txn_ID" - The transaction id generated by Fiuu
-```
+## Project layout
 
-*Notes: You may ignore other parameters and values not stated above*
-
-
-#### Sample error result in JSON string:
-
-```
-{"Error":"Communication Error"}
-
-Parameter and meaning:
-
-"Communication Error" - Error starting a payment process due to several possible reasons, please contact Fiuu support should the error persists.
-1) Internet not available
-2) API credentials (username, password, merchant id, verify key)
-3) Fiuu server offline.
-```
-
-## Prepare the Payment detail object
-
-```
-Dictionary<String, object> paymentDetails = new Dictionary<String, object>();
-
-// Optional, REQUIRED when use online Sandbox environment and account credentials.
-paymentDetails.Add(FiuuActivity.mp_dev_mode, false);
-
-// Mandatory String. Values obtained from Fiuu
-paymentDetails.Add(FiuuActivity.mp_username, "");
-paymentDetails.Add(FiuuActivity.mp_password, "");
-paymentDetails.Add(FiuuActivity.mp_merchant_ID, "");
-paymentDetails.Add(FiuuActivity.mp_app_name, "");
-paymentDetails.Add(FiuuActivity.mp_verification_key, "");
-
-// Mandatory String. Payment values
-paymentDetails.Add(FiuuActivity.mp_amount, ""); // Minimum 1.01
-paymentDetails.Add(FiuuActivity.mp_order_ID, "");
-paymentDetails.Add(FiuuActivity.mp_currency, "");
-paymentDetails.Add(FiuuActivity.mp_country, ""); 
-
-// Optional, but required payment values. User input will be required when values not passed.
-paymentDetails.Add(FiuuActivity.mp_channel, ""); // Use 'multi' for all available channels option. For individual channel seletion, please refer to https://github.com/RazerMS/rms-mobile-xdk-examples/blob/master/channel_list.tsv. 
-paymentDetails.Add(FiuuActivity.mp_bill_description, "");
-paymentDetails.Add(FiuuActivity.mp_bill_name, "");
-paymentDetails.Add(FiuuActivity.mp_bill_email, "");
-paymentDetails.Add(FiuuActivity.mp_bill_mobile, "");
-
-// Optional, allow channel selection. 
-paymentDetails.Add(FiuuActivity.mp_channel_editing, false);
-
-// Optional, allow billing information editing.    
-paymentDetails.Add(FiuuActivity.mp_editing_enabled, false);
-
-// Optional for Escrow
-paymentDetails.Add(FiuuActivity.mp_is_escrow, ""); // Optional for Escrow, put "1" to enable escrow
-
-// Optional, for credit card BIN restrictions and campaigns.
-String[] binlock = new String[] { "", "" };
-paymentDetails.Add(FiuuActivity.mp_bin_lock, binlock);
-
-// Optional, for mp_bin_lock alert error.
-paymentDetails.Add(FiuuActivity.mp_bin_lock_err_msg, "");
-
-// WARNING! FOR TRANSACTION QUERY USE ONLY, DO NOT USE THIS ON PAYMENT PROCESS.
-// Optional, provide a valid cash channel transaction id here will display a payment instruction screen. Required if mp_request_type is 'Receipt'.
-paymentDetails.Add(FiuuActivity.mp_transaction_id, "");
-// Optional, use 'Receipt' for Cash channels, and 'Status' for transaction status query.
-paymentDetails.Add(FiuuActivity.mp_request_type, "");
-
-// Optional, use this to customize the UI theme for the payment info screen, the original XDK custom.css file can be obtained at https://github.com/RazerMS/rms-mobile-xdk-examples/blob/master/custom.css.
-paymentDetails.Add(FiuuActivity.mp_custom_css_url, "file:///A_asset/custom.css");
-
-// Optional, set the token id to nominate a preferred token as the default selection, set "new" to allow new card only.
-paymentDetails.Add(FiuuActivity.mp_preferred_token, "");
-
-// Optional, credit card transaction type, set "AUTH" to authorize the transaction.
-paymentDetails.Add(FiuuActivity.mp_tcctype, "");
-
-// Optional, required valid credit card channel, set true to process this transaction through the recurring api, please refer the Fiuu Recurring API pdf 
-paymentDetails.Add(FiuuActivity.mp_is_recurring, false);
-
-// Optional, show nominated channels.
-String[] allowedChannels = new String[] { "", "" };
-paymentDetails.Add(FiuuActivity.mp_allowed_channels, allowedChannels);
-
-// Optional, simulate offline payment, set boolean value to enable. 
-paymentDetails.Add(FiuuActivity.mp_sandbox_mode, false);
-
-// Optional, required a valid mp_channel value, this will skip the payment info page and go direct to the payment screen.
-paymentDetails.Add(FiuuActivity.mp_express_mode, false);
-
-// Optional, extended email format validation based on W3C standards.
-paymentDetails.Add(FiuuActivity.mp_advanced_email_validation_enabled, false);
-
-// Optional, extended phone format validation based on Google i18n standards.
-paymentDetails.Add(FiuuActivity.mp_advanced_phone_validation_enabled, false);
-
-// Optional, explicitly force disable user input.
-paymentDetails.Add(FiuuActivity.mp_bill_name_edit_disabled, true);
-paymentDetails.Add(FiuuActivity.mp_bill_email_edit_disabled, true);
-paymentDetails.Add(FiuuActivity.mp_bill_mobile_edit_disabled, true);
-paymentDetails.Add(FiuuActivity.mp_bill_description_edit_disabled, true);
-
-// Optional, EN, MS, VI, TH, FIL, MY, KM, ID, ZH.
-paymentDetails.Add(FiuuActivity.mp_language, "EN");
-
-// Optional, Cash channel payment request expiration duration in hour.
-//paymentDetails.Add(FiuuActivity.mp_cash_waittime, "48");
-
-// Optional, allow non-3ds on some credit card channels.
-//paymentDetails.Add(FiuuActivity.mp_non_3DS, false);
-
-// Optional, disable card list option.
-paymentDetails.Add(FiuuActivity.mp_card_list_disabled, false);
-  
-// Optional for channels restriction, this option has less priority than mp_allowed_channels.
-String disabledChannels[] = {"credit"};
-paymentDetails.Add(FiuuActivity.mp_disabled_channels, disabledChannels);
-
-```
-
-## Start the payment module
-
-```
-Intent intent = new Intent(this, typeof(FiuuActivity));
-intent.PutExtra(FiuuActivity.FiuuPaymentDetails, JsonConvert.SerializeObject(paymentDetails));
-StartActivityForResult(intent, FiuuActivity.FiuuXDK);
-
-```
-
-## Cash channel payment process (How does it work?)
-
-    This is how the cash channels work on XDK:
-
-    1) The user initiate a cash payment, upon completed, the XDK will pause at the “Payment instruction” screen, the results would return a pending status.
-
-    2) The user can then click on “Close” to exit the Fiuu XDK aka the payment screen.
-
-    3) When later in time, the user would arrive at say 7-Eleven to make the payment, the host app then can call the XDK again to display the “Payment Instruction” again, then it has to pass in all the payment details like it will for the standard payment process, only this time, the host app will have to also pass in an extra value in the payment details, it’s the “mp_transaction_id”, the value has to be the same transaction returned in the results from the XDK earlier during the completion of the transaction. If the transaction id provided is accurate, the XDK will instead show the “Payment Instruction” in place of the standard payment screen.
-
-    4) After the user done the paying at the 7-Eleven counter, they can close and exit Fiuu XDK by clicking the “Close” button again.
-
-## XDK built-in checksum validator caveats
-
-    All XDK come with a built-in checksum validator to validate all incoming checksums and return the validation result through the "mp_secured_verified" parameter. However, this mechanism will fail and always return false if merchants are implementing the private secret key (which the latter is highly recommended and prefereable.) If you would choose to implement the private secret key, you may ignore the "mp_secured_verified" and send the checksum back to your server for validation.
-
-## Private Secret Key checksum validation formula
-
-    chksum = MD5(mp_merchant_ID + results.msgType + results.txn_ID + results.amount + results.status_code + merchant_private_secret_key)
-
-## Resources
-- GitHub:     https://github.com/FiuuPayment
-- Website:    https://fiuu.com/
-- Twitter:    https://twitter.com/FiuuPayment
-- YouTube:    https://www.youtube.com/c/FiuuPayment
-- Facebook:   https://www.facebook.com/FiuuPayment/
-- Instagram:  https://www.instagram.com/FiuuPayment/
-
-
-## Support
-
-Submit issue to this repository or email to our support@fiuu.com
-
-Merchant Technical Support / Customer Care : support@fiuu.com<br>
-Sales/Reseller Enquiry : sales@fiuu.com<br>
-Marketing Campaign : marketing@fiuu.com<br>
-Channel/Partner Enquiry : channel@fiuu.com<br>
-Media Contact : media@fiuu.com<br>
-R&D and Tech-related Suggestion : technical@fiuu.com<br>
-Abuse Reporting : abuse@fiuu.com
+| Path | What |
+|---|---|
+| `Fiuu.Maui.Xdk/` | Reusable MAUI library: `FiuuPayment.StartPayment()` and native launchers |
+| `MauiTester.csproj`, `MainPage.*` | GitHub demo app |
+| `Helpers/` | Demo credentials template |
+| `Platforms/Android/MainActivity.cs` | Demo host activity; forwards payment results to the library |
+| `Platforms/iOS/` | Demo iOS app files |
+| `FiuuXdkWrapper/` | Gradle module that downloads the Android SDK + dependencies (`gradlew exportForMaui`) |
+| `FiuuXdkBridgeIos/` | Swift bridge, .NET binding project, `build.sh` |
+| `docs/integration-guide.md` | Merchant guide for integrating a .NET MAUI app with the NuGet package |
+| `docs/nuget-publish.md` | nuget.org trusted publishing setup for the GitHub repository |
+| `.github/workflows/pack.yml` | Packs `Fiuu.Maui.Xdk` on GitHub pull requests, `main`, and `dotnet-xdk` |
+| `.github/workflows/publish-nuget.yml` | Packs and publishes `Fiuu.Maui.Xdk` to nuget.org |
+| `scripts/verify-nupkg.py` | Checks that the packed NuGet file contains the native SDKs |
+| `scripts/test-publish-local.sh` | Packs the library, publishes it to `artifacts/local-feed`, and restores a test MAUI app |
+| `LICENSE` | MIT license for this repository and the NuGet package |
+| `THIRD-PARTY-NOTICES.md` | Licenses for the native libraries packed with `Fiuu.Maui.Xdk` |
