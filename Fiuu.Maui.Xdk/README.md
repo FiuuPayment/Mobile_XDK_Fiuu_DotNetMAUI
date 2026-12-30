@@ -2,7 +2,7 @@
 
 Fiuu Mobile XDK for .NET MAUI (Android + iOS).
 
-Source: [https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI)
+Source: [https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI)
 
 Full integration guide: `docs/integration-guide.md`
 

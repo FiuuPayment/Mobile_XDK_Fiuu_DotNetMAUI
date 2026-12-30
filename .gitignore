@@ -1,40 +1,72 @@
-# Build artifacts
-bin/
-obj/
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+*.nupkg
+*.snupkg
+*.binlog
 
-# Other platforms
+# User-specific / IDE
+.vs/
+.idea/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+*.csproj.user
+*.DotSettings.user
+*.sln.iml
+
+# Visual Studio / MSBuild leftovers
+*.pdb
+*.cache
+*.ilk
+*.meta
+*.tmp
+*.tmp_proj
+*_wpftmp.csproj
+
+# OS
+.DS_Store
+Thumbs.db
+
+# MAUI / mobile packages
+*.apk
+*.aab
+*.ap_
+*.ipa
+*.dSYM.zip
+
+# Unused MAUI platform folders
 Platforms/Windows/
 Platforms/Tizen/
 Platforms/MacCatalyst/
 Platforms/.idea/
 
-# IDE
-.idea/
-*.csproj.user
-*.suo
-*.userosscache
-*.sln.docstates
+# Merchant credentials (keep the template)
+Helpers/FiuuMerchantConfig.cs
 
-# APK/AAB artifacts
-*.apk
-*.aab
-*.ap_
-*.aab
-# Gradle wrapper output (regenerate with FiuuXdkWrapper/gradlew exportForMaui)
+# Native Android SDK restore output
 Fiuu.Maui.Xdk/Platforms/Android/libs/
-Fiuu.Maui.Xdk/native/
-artifacts/
-*.nupkg
 Platforms/Android/libs/
 FiuuXdkWrapper/.gradle/
 FiuuXdkWrapper/build/
 FiuuXdkWrapper/wrapper/build/
 FiuuXdkWrapper/local.properties
-Helpers/FiuuMerchantConfig.cs
+FiuuXdkWrapper/**/.cxx/
 
-# iOS bridge build output / downloaded SDK (regenerate with FiuuXdkBridgeIos/build.sh)
+# Native iOS SDK restore / Xcode output
+Fiuu.Maui.Xdk/native/
 FiuuXdkBridgeIos/output/
 FiuuXdkBridgeIos/.build/
 FiuuXdkBridgeIos/.derived/
 FiuuXdkBridgeIos/.swiftpm/
+**/xcuserdata/
+**/DerivedData/
+
+# Local NuGet test feed
 artifacts/local-feed/
