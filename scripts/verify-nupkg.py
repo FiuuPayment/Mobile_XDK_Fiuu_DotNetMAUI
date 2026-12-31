@@ -19,7 +19,7 @@ REQUIRED = [
     "THIRD-PARTY-NOTICES.md",
     "docs/integration-guide.md",
 ]
-GITHUB_URL = "https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI"
+GITHUB_URL = "https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI"
 
 
 def package_version() -> str:

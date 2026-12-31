@@ -2,7 +2,7 @@
 
 The public GitHub repository for this package is:
 
-[https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI)
+[https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI)
 
 Publishing uses nuget.org Trusted Publishing from GitHub Actions. The workflow file is `.github/workflows/publish-nuget.yml`.
 
@@ -15,7 +15,7 @@ Sign in to nuget.org as `MobileFiuu`, open Trusted Publishing, and fill the form
 | Policy Name | `Fiuu.Maui.Xdk GitHub publish` |
 | Package Owner | `MobileFiuu` |
 | CI/CD Provider | `GitHub Actions` |
-| Repository Owner | `fiuu-mobile` |
+| Repository Owner | `FiuuPayment` |
 | Repository | `Mobile_XDK_Fiuu_DotNetMAUI` |
 | Workflow File | `publish-nuget.yml` |
 | Environment | leave empty |
@@ -50,11 +50,9 @@ dotnet nuget push artifacts/Fiuu.Maui.Xdk.0.1.0.nupkg \
 
 ## GitHub setup
 
-1. Use the `dotnet-xdk` branch on `fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI`. GitHub `main` still contains the 2024 MAUI sample (`FiuuXDKExample`).
-2. Enable GitHub Actions on the fork if GitHub asks for that.
-3. Merge `dotnet-xdk` into `main` when this library should become the repository default. GitHub only shows **Run workflow** for `publish-nuget.yml` after that file is on the default branch.
-4. Create the trusted publishing policy on nuget.org with the values above.
-5. Open GitHub Actions and run **Publish NuGet**, or push a tag such as `v0.1.0`.
+1. Use `main` on `FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI`. The library and `publish-nuget.yml` are already on that default branch.
+2. Confirm the trusted publishing policy on nuget.org matches the values above.
+3. Open GitHub Actions on `FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI` and run **Publish NuGet**, or push a tag such as `v0.1.0`.
 
 The publish job:
 
@@ -65,4 +63,4 @@ The publish job:
 5. Exchanges the GitHub OIDC token for a short-lived nuget.org API key.
 6. Pushes the package as `MobileFiuu`.
 
-Pull requests, pushes to `main`, and pushes to `dotnet-xdk` run `.github/workflows/pack.yml`, which packs the library, verifies the package, and uploads the `.nupkg` as a workflow artifact.
+Pull requests and pushes to `main` run `.github/workflows/pack.yml`, which packs the library, verifies the package, and uploads the `.nupkg` as a workflow artifact.

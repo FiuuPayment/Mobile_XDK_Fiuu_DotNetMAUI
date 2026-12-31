@@ -22,8 +22,8 @@
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<Copyright>Copyright (c) 2026 Fiuu</Copyright>
 		<PackageReleaseNotes>Preview release of the Fiuu Mobile XDK wrapper for .NET MAUI.</PackageReleaseNotes>
-		<PackageProjectUrl>https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageReadmeFile>README.md</PackageReadmeFile>
 		<PackageOutputPath>$(MSBuildThisFileDirectory)..\artifacts</PackageOutputPath>

@@ -5,7 +5,7 @@ This repository contains:
 - `Fiuu.Maui.Xdk/` — the reusable .NET MAUI library
 - `MauiTester` — the demo app for this GitHub repository
 
-The public source repository is [https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/fiuu-mobile/Mobile_XDK_Fiuu_DotNetMAUI). Merchant apps consume `Fiuu.Maui.Xdk` from nuget.org. The demo in this repository references the library project so it can build before the package is published. Publishing to nuget.org is documented in [`docs/nuget-publish.md`](docs/nuget-publish.md).
+The public source repository is [https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI](https://github.com/FiuuPayment/Mobile_XDK_Fiuu_DotNetMAUI). Merchant apps consume `Fiuu.Maui.Xdk` from nuget.org. The demo in this repository references the library project so it can build before the package is published. Publishing to nuget.org is documented in [`docs/nuget-publish.md`](docs/nuget-publish.md).
 
 A .NET MAUI (.NET 9) sample takes a payment with the native Fiuu Mobile XDK on Android and iOS.
 
@@ -134,7 +134,7 @@ The demo uses sandbox (`mp_core_env = "4"`) on both Android and iOS.
 | `FiuuXdkBridgeIos/` | Swift bridge, .NET binding project, `build.sh` |
 | `docs/integration-guide.md` | Merchant guide for integrating a .NET MAUI app with the NuGet package |
 | `docs/nuget-publish.md` | nuget.org trusted publishing setup for the GitHub repository |
-| `.github/workflows/pack.yml` | Packs `Fiuu.Maui.Xdk` on GitHub pull requests, `main`, and `dotnet-xdk` |
+| `.github/workflows/pack.yml` | Packs `Fiuu.Maui.Xdk` on GitHub pull requests and `main` |
 | `.github/workflows/publish-nuget.yml` | Packs and publishes `Fiuu.Maui.Xdk` to nuget.org |
 | `scripts/verify-nupkg.py` | Checks that the packed NuGet file contains the native SDKs |
 | `scripts/test-publish-local.sh` | Packs the library, publishes it to `artifacts/local-feed`, and restores a test MAUI app |
